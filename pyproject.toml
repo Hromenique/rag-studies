@@ -1,0 +1,41 @@
+[project]
+name = "rag-studies"
+version = "0.1.0"
+description = "Material de estudo de RAG: teoria (MkDocs) + laboratórios práticos"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+docs = [
+    "mkdocs-material>=9.6",
+    "pymdown-extensions>=10.14",
+]
+figures = [
+    "numpy>=2.1",
+    "matplotlib>=3.10",
+]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+    "jupytext>=1.17",
+    "ipykernel>=6.29",
+]
+
+[tool.uv.workspace]
+members = ["labs/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["labs"]
+
+[tool.ruff]
+line-length = 100
+
+# torch só para CPU: evita baixar ~3 GB de bibliotecas CUDA que a sandbox não usa.
+# Se você tem GPU NVIDIA, remova este bloco e o de [tool.uv.sources].
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

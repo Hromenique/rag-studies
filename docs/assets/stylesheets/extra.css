@@ -1,0 +1,15 @@
+/* Figuras centralizadas com legenda */
+.md-typeset figure img { border-radius: 6px; }
+.md-typeset figcaption { font-size: 0.8rem; color: var(--md-default-fg-color--light); }
+
+/* Caixa "Na prática" usada no fim dos módulos */
+.md-typeset .admonition.lab,
+.md-typeset details.lab { border-color: #00897b; }
+.md-typeset .lab > .admonition-title,
+.md-typeset .lab > summary { background-color: rgba(0, 137, 123, 0.1); }
+.md-typeset .lab > .admonition-title::before,
+.md-typeset .lab > summary::before {
+  background-color: #00897b;
+  -webkit-mask-image: var(--md-admonition-icon--example);
+          mask-image: var(--md-admonition-icon--example);
+}

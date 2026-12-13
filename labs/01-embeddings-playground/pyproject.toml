@@ -1,0 +1,12 @@
+[project]
+name = "embeddings-playground"
+version = "0.1.0"
+description = "Lab 01 — explorando embeddings: similaridade, prefixos, calibração, projeção 2D e comparação de modelos"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.1",
+    "matplotlib>=3.10",
+    "scikit-learn>=1.6",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]

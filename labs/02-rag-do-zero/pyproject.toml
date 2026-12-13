@@ -1,0 +1,22 @@
+[project]
+name = "rag-do-zero"
+version = "0.1.0"
+description = "Lab 02 — um RAG completo sem framework: numpy + sentence-transformers + Claude"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.0",
+    "ollama>=0.6",
+    "numpy>=2.1",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[project.scripts]
+rag02 = "rag_do_zero.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8.3"]

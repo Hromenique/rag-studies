@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Segredos
+.env
+*.env
+!.env.example
+
+# Artefatos gerados
+site/
+labs/**/.cache/
+labs/**/index/
+datasets/raw/
+
+# Modelos baixados localmente
+.hf-cache/
+
+# Saídas regeneráveis dos labs
+labs/**/outputs/

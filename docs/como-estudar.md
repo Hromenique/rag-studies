@@ -43,6 +43,17 @@ No macOS e no Windows, o Ollama fica rodando como serviço em `http://localhost:
 | `RAG_OLLAMA_NUM_CTX` | `8192` | janela de contexto alocada pelo Ollama |
 | `RAG_OLLAMA_NUM_PREDICT` | `1024` | teto de tokens de saída |
 
+!!! warning "Pouca memória (8 GB ou menos)"
+    O Ollama pode reservar contexto para várias requisições em paralelo e manter mais de um modelo carregado, por exemplo o mesmo modelo com duas janelas (`num_ctx`) diferentes, como acontece ao rodar os labs 06 e 07 em sequência. Numa máquina de 7,5 GB, isso levou o processo do modelo a 6,4 GB e o sistema o matou por falta de memória (o erro aparece como "model runner has unexpectedly stopped"). Para evitar, suba o servidor assim:
+
+    ```bash
+    OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama serve
+    ```
+
+    Se mesmo assim a memória do processo crescer a cada pergunta até o sistema matá-lo, o culpado são os *context checkpoints* que o runner guarda para modelos com atenção de janela deslizante, como o gemma3 (até 32 por conversa, ~100 MB cada com prompts de RAG). Acrescente `OLLAMA_KEEP_ALIVE=0`: o modelo é descarregado depois de cada requisição, o que libera a memória e custa ~7 s de recarga por pergunta numa CPU.
+
+    No macOS e no Windows, onde o Ollama roda como aplicativo, defina essas variáveis de ambiente do sistema e reinicie o Ollama.
+
 Com GPU ou Apple Silicon, vale testar modelos maiores, que seguem instruções e citam bem melhor: `ollama pull gemma3:12b` e `export RAG_LLM_MODEL=gemma3:12b`. Confira antes se o modelo cabe na memória da sua máquina.
 
 Para usar o Claude, é preciso uma conta no [Claude Console](https://platform.claude.com) com créditos de API. Ela é separada da assinatura do claude.ai: os planos Free e Pro não incluem API; Max, Ultra e Team trazem créditos mensais, resgatados no claude.ai. Depois, `export RAG_LLM_PROVIDER=anthropic` e `export ANTHROPIC_API_KEY=...`.

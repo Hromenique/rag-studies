@@ -1,0 +1,7 @@
+{
+  "recuperação/hit_rate@5": 0.90,
+  "recuperação/mrr@5": 0.65,
+  "determinísticas/recusa_correta (fora do corpus)": 0.75,
+  "determinísticas/precisão_das_citações": 0.40,
+  "juiz/correção_média (0–2)": 1.0
+}

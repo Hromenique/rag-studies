@@ -144,7 +144,7 @@ O pgvector 0.8 (2024) criou a **varredura iterativa** (`hnsw.iterative_scan`): o
 
 ## 5.8 Os mesmos dados em três bancos
 
-O lab 05 indexa os mesmos 152 chunks do lab 02 em Chroma, pgvector e Qdrant e confere o top-5 das 35 perguntas contra a busca exata. **Concordância de 100% nos três**, como esperado com tão poucos vetores. A diferença está na API:
+O lab 05 indexa os mesmos 152 chunks do lab 02 em Chroma, pgvector e Qdrant e confere o top-5 de todas as perguntas do golden set contra a busca exata. **Concordância de 100% nos três**, como esperado com tão poucos vetores. A diferença está na API:
 
 === "Chroma"
 

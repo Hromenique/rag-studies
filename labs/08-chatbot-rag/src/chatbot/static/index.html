@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot RAG — LGPD, Marco Civil e LAI</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --accent:#257de0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --card:#1e1e21; --ink:#ececef; --muted:#9a9aa1; --line:#2e2e33; --accent:#5aa2f0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; flex-direction:column; height:100vh; }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; background:var(--card); }
+  header h1 { font-size:16px; margin:0; flex:1; }
+  header small { color:var(--muted); }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  main { flex:1; overflow-y:auto; padding:20px; }
+  .wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  .msg { padding:12px 16px; border-radius:12px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; }
+  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; border-color:var(--accent); max-width:80%; }
+  .meta { font-size:12.5px; color:var(--muted); margin-top:8px; white-space:normal; }
+  .meta b { font-weight:600; }
+  details { margin-top:8px; font-size:13px; white-space:normal; }
+  details li { margin:4px 0; }
+  sup { color:var(--accent); font-weight:600; }
+  form { display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--line); background:var(--card); }
+  form .wrap { flex-direction:row; width:100%; }
+  textarea { flex:1; font:inherit; padding:10px 12px; border-radius:10px; border:1px solid var(--line); resize:none; background:var(--bg); color:var(--ink); }
+  .empty { color:var(--muted); text-align:center; margin-top:15vh; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chatbot RAG <small>LGPD · Marco Civil · LAI — lab 08</small></h1>
+  <button id="reset" type="button">Nova conversa</button>
+</header>
+<main><div class="wrap" id="log"><p class="empty">Pergunte algo, por exemplo: "Posso pedir para uma empresa apagar meus dados?" e depois "E em quanto tempo ela precisa responder?"</p></div></main>
+<form id="form">
+  <div class="wrap">
+    <textarea id="input" rows="2" placeholder="Sua pergunta (Enter envia, Shift+Enter quebra linha)" required></textarea>
+    <button class="primary" id="send">Enviar</button>
+  </div>
+</form>
+<script>
+const log = document.getElementById("log"), form = document.getElementById("form"),
+      input = document.getElementById("input"), send = document.getElementById("send");
+let threadId = localStorage.getItem("thread") || newThread();
+
+function newThread() { const id = crypto.randomUUID(); localStorage.setItem("thread", id); return id; }
+function add(cls, text = "") {
+  log.querySelector(".empty")?.remove();
+  const el = document.createElement("div"); el.className = "msg " + cls; el.textContent = text;
+  log.appendChild(el); el.scrollIntoView({ block: "end" }); return el;
+}
+// Destaca as citações [n] sem interpretar HTML vindo do modelo (textContent + nós sup).
+function renderAnswer(el, text) {
+  el.replaceChildren();
+  for (const part of text.split(/(\[\d+(?:\s*,\s*\d+)*\])/)) {
+    if (/^\[\d/.test(part)) { const s = document.createElement("sup"); s.textContent = part; el.appendChild(s); }
+    else el.appendChild(document.createTextNode(part));
+  }
+}
+
+document.getElementById("reset").onclick = () => {
+  threadId = newThread(); log.innerHTML = '<p class="empty">Nova conversa.</p>';
+};
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = input.value.trim(); if (!message) return;
+  input.value = ""; send.disabled = true;
+  add("user", message);
+  const bot = add("bot", "…"), body = document.createElement("span"), meta = document.createElement("div");
+  meta.className = "meta"; bot.replaceChildren(body, meta);
+  let answer = "";
+  try {
+    const resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ thread_id: threadId, message }) });
+    const reader = resp.body.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let sep;
+      while ((sep = buffer.indexOf("\n\n")) >= 0) {        // um evento SSE termina com linha em branco
+        const raw = buffer.slice(0, sep); buffer = buffer.slice(sep + 2);
+        const event = raw.match(/^event: (.*)$/m)?.[1], data = JSON.parse(raw.match(/^data: (.*)$/m)?.[1] ?? "null");
+        if (event === "question" && data !== message) {
+          const q = document.createElement("div"); q.innerHTML = "<b>Busca:</b> "; q.append(data); meta.appendChild(q);
+        } else if (event === "sources") {
+          const d = document.createElement("details"); d.innerHTML = "<summary>Fontes</summary><ol></ol>";
+          for (const s of data) { const li = document.createElement("li"); li.textContent = s.label; li.title = s.text; d.querySelector("ol").appendChild(li); }
+          meta.appendChild(d);
+        } else if (event === "token") {
+          answer += data; renderAnswer(body, answer); bot.scrollIntoView({ block: "end" });
+        }
+      }
+    }
+  } catch (err) { body.textContent = "Erro: " + err; }
+  send.disabled = false; input.focus();
+});
+</script>
+</body>
+</html>

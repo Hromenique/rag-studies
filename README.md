@@ -31,6 +31,9 @@ labs/
   03-rag-langchain/           o mesmo com LangChain + Chroma
   04-chunking-lab/            sete estratégias de chunking medidas
   05-vector-dbs/              ANN (FAISS) e Chroma × pgvector × Qdrant (docker compose)
+  06-retrieval-avancado/      BM25, híbrido (RRF), rerank, multi-query, HyDE
+  07-avaliacao/               métricas, LLM-as-judge, meta-avaliação, portão de regressão
+  08-chatbot-rag/             chatbot com memória: LangGraph + FastAPI (SSE) + página web
 datasets/
   scripts/            download e limpeza do corpus
   corpus/             leis em Markdown (domínio público)

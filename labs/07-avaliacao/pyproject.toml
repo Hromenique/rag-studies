@@ -1,0 +1,21 @@
+[project]
+name = "rag-eval"
+version = "0.1.0"
+description = "Lab 07 — avaliação de RAG: métricas de recuperação, checagens determinísticas, LLM-as-judge e portão de regressão"
+requires-python = ">=3.12"
+dependencies = [
+    "rag-do-zero",  # o sistema avaliado é o RAG do lab 02
+    "numpy>=2.1",
+    "ollama>=0.6",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[tool.uv.sources]
+rag-do-zero = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

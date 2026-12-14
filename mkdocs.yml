@@ -86,6 +86,10 @@ nav:
       - 3. Ingestão e parsing: 03-ingestao/index.md
       - 4. Chunking: 04-chunking/index.md
       - 5. Bancos vetoriais: 05-bancos-vetoriais/index.md
+      - 6. Recuperação avançada: 06-recuperacao-avancada/index.md
+      - 7. Geração: 07-geracao/index.md
+      - 8. RAG conversacional: 08-conversacional/index.md
+      - 9. Avaliação: 09-avaliacao/index.md
   - Laboratórios: labs.md
   - Apêndices:
       - Python para devs Java/JS: apendices/python-para-devs-java.md

@@ -26,10 +26,10 @@ flowchart LR
 | 3 | [Ingestão e parsing](03-ingestao/index.md) | ✅ |
 | 4 | [Chunking](04-chunking/index.md) | ✅ |
 | 5 | [Bancos vetoriais](05-bancos-vetoriais/index.md) | ✅ |
-| 6 | Recuperação avançada | 🔜 Fase 3 |
-| 7 | Geração | 🔜 Fase 3 |
-| 8 | RAG conversacional | 🔜 Fase 3 |
-| 9 | Avaliação | 🔜 Fase 3 |
+| 6 | [Recuperação avançada](06-recuperacao-avancada/index.md) | ✅ |
+| 7 | [Geração](07-geracao/index.md) | ✅ |
+| 8 | [RAG conversacional](08-conversacional/index.md) | ✅ |
+| 9 | [Avaliação](09-avaliacao/index.md) | ✅ |
 | 10 | RAG agêntico | 🔜 Fase 4 |
 | 11 | Além do texto (GraphRAG, multimodal) | 🔜 Fase 4 |
 | 12 | Produção | 🔜 Fase 5 |

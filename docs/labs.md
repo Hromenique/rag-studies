@@ -12,9 +12,9 @@ Todos os labs ficam em `labs/` e compartilham:
 | 03 | [O mesmo RAG com LangChain](#lab-03-o-mesmo-rag-com-langchain) | 1, 3, 4 | ✅ |
 | 04 | [Chunking lab](#lab-04-chunking-lab) | 4, 9 | ✅ |
 | 05 | [Bancos vetoriais (Chroma × pgvector × Qdrant)](#lab-05-bancos-vetoriais) | 5 | ✅ |
-| 06 | Recuperação avançada (híbrida, HyDE, rerank) | 6 | 🔜 |
-| 07 | Avaliação (RAGAS, LLM-as-judge) | 9 | 🔜 |
-| 08 | Chatbot RAG (LangGraph + API) | 7, 8 | 🔜 |
+| 06 | [Recuperação avançada (híbrida, HyDE, rerank)](#lab-06-recuperacao-avancada) | 6 | ✅ |
+| 07 | [Avaliação (métricas, LLM-as-judge, portão de regressão)](#lab-07-avaliacao) | 9 | ✅ |
+| 08 | [Chatbot RAG (LangGraph + API)](#lab-08-chatbot-rag) | 7, 8 | ✅ |
 | 09 | RAG agêntico | 10 | 🔜 |
 | 10 | GraphRAG (opcional) | 11 | 🔜 |
 | 11 | RAG em Java (bônus) | 13 | 🔜 |
@@ -220,4 +220,94 @@ O Qdrant tem um painel web em `http://localhost:6333/dashboard` (na sandbox, pub
     2. Gere os dados com `latent_dim=200` (quase ruído) e rode de novo. O que acontece com o recall de todos os índices? Por quê?
     3. No `psql` (`docker compose exec postgres psql -U rag`), rode `EXPLAIN ANALYZE` de uma busca com e sem o índice HNSW (`DROP INDEX`). Com 152 linhas, qual o planner escolhe?
     4. Implemente um quarto adaptador, por exemplo LanceDB ou Elasticsearch, seguindo a interface `VectorStore` de `stores.py`.
+
+## Lab 06: Recuperação avançada
+
+**Pasta:** `labs/06-retrieval-avancado/` · **Custo:** zero (Ollama) · **Teoria:** módulo 6
+
+Oito técnicas, os mesmos chunks e o mesmo modelo de embedding do lab 02, avaliadas em dois conjuntos: as 33 perguntas do golden set e 12 consultas lexicais (`datasets/golden/qa_lexical.jsonl`).
+
+```bash
+cd labs/06-retrieval-avancado
+uv run python run.py --no-llm     # denso, BM25, híbrido, rerank (~3 min)
+uv run python run.py              # + multi-query (2 prompts) e HyDE: 1ª vez ~30 min em CPU, depois usa o cache
+uv run python run.py --bge        # + reranker BGE-M3 (2,2 GB)
+uv run --group dev pytest
+```
+
+| Arquivo | O que tem |
+|---|---|
+| `advanced_retrieval/lexical.py` | BM25 do zero com tokenização para português |
+| `advanced_retrieval/fusion.py` | RRF e MMR |
+| `advanced_retrieval/query_llm.py` | multi-query (prompts v1 e v2) e HyDE, com cache das respostas do LLM |
+| `run.py` | técnicas, avaliação e figura |
+
+Resultados e discussão: [módulo 6, seção 6.7](06-recuperacao-avancada/index.md#67-experimento-as-tecnicas-no-mesmo-golden-set). Em resumo: o reranker é o maior ganho (MRR 0,69 → 0,79); a busca híbrida ganha nas consultas lexicais e perde nas perguntas de cidadão; o primeiro prompt de multi-query derrubou tudo porque os exemplos de vocabulário "vazaram" para as reescritas.
+
+??? tip "Desafios"
+    1. Rode com `--bge`. O reranker maior compensa o tempo a mais?
+    2. Implemente um RRF **ponderado** (peso 1,0 para o denso e 0,3 para o BM25). Ele recupera o golden set sem perder o lexical?
+    3. **Roteamento**: se a pergunta tem número de artigo ou sigla (regex), use o híbrido; senão, o denso. Meça nos dois conjuntos.
+    4. Troque o radical simplório do `tokenize` por um stemmer de verdade (`nltk.stem.RSLPStemmer`) e veja o efeito no BM25.
+    5. Leia `.cache/llm.json` e encontre outras reescritas ruins. Escreva um prompt v3.
+
+## Lab 07: Avaliação
+
+**Pasta:** `labs/07-avaliacao/` · **Custo:** zero (Ollama) · **Teoria:** módulo 9
+
+Avalia o RAG do lab 02 em três camadas: recuperação (hit@k, MRR, precisão@k, nDCG), checagens determinísticas (recusa, citações) e LLM-as-judge (correção com referência, fidelidade por afirmação). Inclui a **meta-avaliação** do juiz e um **portão de regressão** para CI.
+
+```bash
+cd labs/07-avaliacao
+uv run python run.py retrieval    # segundos
+uv run python run.py generate     # respostas do RAG (~36 s cada em CPU; cache em outputs/)
+uv run python run.py judge        # juiz de correção e fidelidade (~1 h em CPU; cache)
+uv run python run.py meta         # o juiz acerta casos de nota conhecida?
+uv run python run.py report       # outputs/report.json
+uv run python run.py gate         # sai com código 1 se alguma métrica cair abaixo de thresholds.json
+uv run python run.py all          # tudo em sequência
+uv run --group dev pytest
+```
+
+Para trocar o juiz: `RAG_JUDGE_MODEL=gemma3:12b uv run python run.py judge`. Numa máquina com pouca memória, veja o aviso sobre o Ollama em [Como estudar](como-estudar.md).
+
+```text
+ok     recuperação/hit_rate@5                    0.939 (mínimo 0.9)
+ok     recuperação/mrr@5                         0.689 (mínimo 0.65)
+ok     determinísticas/recusa_correta            1.000 (mínimo 0.75)
+ok     determinísticas/precisão_das_citações     0.622 (mínimo 0.4)
+ok     juiz/correção_média (0–2)                 1.576 (mínimo 1.0)
+```
+
+Resultados e discussão: [módulo 9, seção 9.7](09-avaliacao/index.md#97-resultados-do-lab-07). O achado principal: o juiz de correção é confiável (meta-avaliação de 88–100%), e o de fidelidade, com um modelo de 4B, aprova quase tudo (0,99), inclusive afirmações que o contexto contradiz.
+
+??? tip "Desafios"
+    1. Escreva a meta-avaliação da **fidelidade**: pegue respostas, troque um fato por um falso e confira se o juiz marca a afirmação como não sustentada.
+    2. Rode o juiz com um modelo maior (`gemma3:12b`, se couber na memória) e compare as duas meta-avaliações.
+    3. Corrija o prompt de geração do lab 02 para o modelo nunca escrever a frase de recusa **e** uma resposta, e veja a "recusa indevida" ir a zero.
+    4. Troque o RAG avaliado pelo "denso + rerank" do lab 06 e rode o portão: a precisão das citações sobe?
+    5. Rode o exemplo do RAGAS do módulo 9 e compare a fidelidade dele com a do lab.
+
+## Lab 08: Chatbot RAG
+
+**Pasta:** `labs/08-chatbot-rag/` · **Custo:** zero (Ollama) · **Teoria:** módulos 7 e 8
+
+Um chatbot com memória por conversa, sobre o índice Chroma do lab 03: grafo LangGraph `condense → retrieve → generate`, API FastAPI com streaming (SSE) e uma página web.
+
+```bash
+cd labs/08-chatbot-rag
+uv run chatbot                    # http://localhost:8000
+uv run --group dev pytest         # grafo e API com modelo e retriever falsos
+```
+
+Na sandbox Docker, suba com `HOST=0.0.0.0 uv run chatbot` e publique a porta com `sbx port publish <sandbox> 8000:8000`.
+
+A página mostra, para cada resposta, a **pergunta usada na busca** (depois da reescrita) e as **fontes**, e destaca as citações `[n]`. Para ver a memória do servidor: `curl localhost:8000/api/threads/<id>`.
+
+??? tip "Desafios"
+    1. Converse em três turnos ("posso pedir para apagar meus dados?", "e em quanto tempo?", "e se for um órgão público?") e observe a pergunta reescrita em cada um.
+    2. Adicione uma **aresta condicional**: se a mensagem for agradecimento ou cumprimento, vá direto para uma resposta curta, sem buscar.
+    3. Troque o `InMemorySaver` pelo checkpointer de SQLite (`langgraph-checkpoint-sqlite`) e reinicie o servidor no meio de uma conversa.
+    4. Ponha o reranker do lab 06 entre `retrieve` e `generate` (busque 20, reordene, mande 4).
+    5. Implemente o resumo móvel do histórico (módulo 8, seção 8.3) quando a conversa passar de 6 trocas.
 

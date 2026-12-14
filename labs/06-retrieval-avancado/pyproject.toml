@@ -1,0 +1,22 @@
+[project]
+name = "advanced-retrieval"
+version = "0.1.0"
+description = "Lab 06 — BM25, busca híbrida (RRF), reranking, multi-query, HyDE e MMR medidos no golden set"
+requires-python = ">=3.12"
+dependencies = [
+    "rag-do-zero",  # chunker, embedder e cliente LLM do lab 02
+    "numpy>=2.1",
+    "matplotlib>=3.10",
+    "ollama>=0.6",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[tool.uv.sources]
+rag-do-zero = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

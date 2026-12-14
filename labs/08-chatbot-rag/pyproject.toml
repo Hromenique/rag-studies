@@ -1,0 +1,25 @@
+[project]
+name = "chatbot"
+version = "0.1.0"
+description = "Lab 08 — chatbot RAG conversacional: LangGraph (reescrita da pergunta, memória), FastAPI com streaming e UI web"
+requires-python = ">=3.12"
+dependencies = [
+    "rag-langchain",  # índice Chroma, prompt e modelo do lab 03
+    "langgraph>=1.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[project.scripts]
+chatbot = "chatbot.api:main"
+
+[tool.uv.sources]
+rag-langchain = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3", "httpx>=0.28"]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"

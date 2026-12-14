@@ -1,0 +1,12 @@
+{"id": "lex-art52", "question": "art. 52 da LGPD", "expected": [{"doc": "lgpd", "article": "52"}], "answerable": true}
+{"id": "lex-art15-mci", "question": "o que diz o art. 15 do Marco Civil?", "expected": [{"doc": "marco-civil", "article": "15"}], "answerable": true}
+{"id": "lex-ultrassecreta", "question": "ultrassecreta 25 anos", "expected": [{"doc": "lai", "article": "24"}], "answerable": true}
+{"id": "lex-rip", "question": "relatório de impacto à proteção de dados pessoais", "expected": [{"doc": "lgpd", "article": "38"}, {"doc": "lgpd", "article": "5"}, {"doc": "lgpd", "article": "10"}], "answerable": true}
+{"id": "lex-neutralidade", "question": "neutralidade de rede", "expected": [{"doc": "marco-civil", "article": "9"}], "answerable": true}
+{"id": "lex-sic", "question": "serviço de informações ao cidadão", "expected": [{"doc": "lai", "article": "9"}], "answerable": true}
+{"id": "lex-encarregado", "question": "encarregado pelo tratamento de dados pessoais", "expected": [{"doc": "lgpd", "article": "41"}], "answerable": true}
+{"id": "lex-pseudonimizacao", "question": "pseudonimização", "expected": [{"doc": "lgpd", "article": "13"}], "answerable": true}
+{"id": "lex-anonimizados", "question": "dados anonimizados", "expected": [{"doc": "lgpd", "article": "12"}], "answerable": true}
+{"id": "lex-anpd", "question": "competências da ANPD", "expected": [{"doc": "lgpd", "article": "55-J"}], "answerable": true}
+{"id": "lex-cmri", "question": "Comissão Mista de Reavaliação de Informações", "expected": [{"doc": "lai", "article": "16"}, {"doc": "lai", "article": "17"}], "answerable": true}
+{"id": "lex-cnpd", "question": "composição do Conselho Nacional de Proteção de Dados Pessoais e da Privacidade", "expected": [{"doc": "lgpd", "article": "58-A"}], "answerable": true}

@@ -26,10 +26,14 @@ Detalhes em [`docs/como-estudar.md`](docs/como-estudar.md).
 docs/                 teoria (MkDocs Material)
   assets/scripts/     scripts que geram as figuras (uv run --group figures python ...)
 labs/
-  01-embeddings-playground/
-  02-rag-do-zero/
+  01-embeddings-playground/   embeddings na prática
+  02-rag-do-zero/             RAG sem framework (numpy + Ollama)
+  03-rag-langchain/           o mesmo com LangChain + Chroma
+  04-chunking-lab/            sete estratégias de chunking medidas
+  05-vector-dbs/              ANN (FAISS) e Chroma × pgvector × Qdrant (docker compose)
 datasets/
   scripts/            download e limpeza do corpus
   corpus/             leis em Markdown (domínio público)
+  raw/                HTML e PDFs oficiais baixados (não versionados)
   golden/             perguntas de referência para avaliação
 ```

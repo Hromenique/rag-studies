@@ -1,0 +1,18 @@
+[project]
+name = "chunking-lab"
+version = "0.1.0"
+description = "Lab 04 — comparação medida de estratégias de chunking no mesmo golden set"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.1",
+    "matplotlib>=3.10",
+    "langchain-text-splitters>=1.0",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

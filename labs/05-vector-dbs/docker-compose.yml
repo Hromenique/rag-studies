@@ -1,0 +1,24 @@
+# Bancos vetoriais do lab 05.  Suba com:  docker compose up -d
+# (o Chroma roda embutido no processo Python, não precisa de container)
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag          # só para estudo local; nunca use assim em produção
+      POSTGRES_DB: rag
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag"]
+      interval: 2s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    ports: ["6333:6333"]               # REST + dashboard em http://localhost:6333/dashboard
+    volumes: ["qdrantdata:/qdrant/storage"]
+
+volumes:
+  pgdata:
+  qdrantdata:

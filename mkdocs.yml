@@ -83,8 +83,15 @@ nav:
       - 0. Fundamentos de LLM: 00-fundamentos/index.md
       - 1. Anatomia do RAG: 01-anatomia-rag/index.md
       - 2. Embeddings: 02-embeddings/index.md
+      - 3. Ingestão e parsing: 03-ingestao/index.md
+      - 4. Chunking: 04-chunking/index.md
+      - 5. Bancos vetoriais: 05-bancos-vetoriais/index.md
   - Laboratórios: labs.md
   - Apêndices:
       - Python para devs Java/JS: apendices/python-para-devs-java.md
       - Glossário: apendices/glossario.md
       - Cobertura dos cursos Alura: apendices/cobertura-alura.md
+
+validation:
+  links:
+    anchors: warn

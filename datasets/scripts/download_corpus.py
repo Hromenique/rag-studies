@@ -2,7 +2,8 @@
 
 Uso (da raiz do repositório):
 
-    uv run python datasets/scripts/download_corpus.py
+    uv run python datasets/scripts/download_corpus.py          # Markdown limpo (versionado)
+    uv run python datasets/scripts/download_corpus.py --pdf    # + PDFs oficiais em datasets/raw/ (lab 03)
 
 Gera ``datasets/corpus/<id>.md``: um arquivo por lei, com cabeçalho e texto limpo.
 O HTML bruto fica em ``datasets/raw/`` (não versionado).
@@ -125,6 +126,16 @@ def clean(html: str) -> str:
 
 
 def main() -> int:
+    if "--pdf" in sys.argv:
+        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        for law in LAWS:
+            dest = RAW_DIR / f"{law['id']}.pdf"
+            if not dest.exists():
+                req = urllib.request.Request(law["url"].replace(".html", ".pdf"),
+                                             headers={"User-Agent": "rag-studies-corpus/1.0"})
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    dest.write_bytes(resp.read())
+            print(f"{law['id']:12s} PDF {dest.stat().st_size:9,d} bytes → {dest}")
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for law in LAWS:

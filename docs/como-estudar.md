@@ -23,9 +23,11 @@ ollama pull gemma3:4b
 # 3. dependências do site e dos labs (na raiz do repositório)
 uv sync --all-packages --all-groups
 
-# 4. corpus de estudo (leis em português)
-uv run python datasets/scripts/download_corpus.py
+# 4. corpus de estudo (leis em português); --pdf baixa também os PDFs oficiais (lab 03)
+uv run python datasets/scripts/download_corpus.py --pdf
 ```
+
+O lab 05 usa **Docker** (com Docker Compose) para subir PostgreSQL + pgvector e Qdrant. Os outros labs não precisam dele.
 
 No macOS e no Windows, o Ollama fica rodando como serviço em `http://localhost:11434`. No Linux, rode `ollama serve` se o instalador não tiver criado o serviço. Se o servidor estiver em outra máquina ou porta, use `export OLLAMA_HOST=http://host:porta`.
 

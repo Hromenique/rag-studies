@@ -9,9 +9,9 @@ Todos os labs ficam em `labs/` e compartilham:
 |---|---|---|---|
 | [01](#lab-01-embeddings-playground) | Embeddings Playground | 2 | ✅ |
 | [02](#lab-02-rag-do-zero) | RAG do zero (sem framework) | 1, 2, 7 | ✅ |
-| 03 | O mesmo RAG com LangChain | 1, 3, 4 | 🔜 |
-| 04 | Chunking lab | 4, 9 | 🔜 |
-| 05 | Bancos vetoriais (Chroma × pgvector × Qdrant) | 5 | 🔜 |
+| 03 | [O mesmo RAG com LangChain](#lab-03-o-mesmo-rag-com-langchain) | 1, 3, 4 | ✅ |
+| 04 | [Chunking lab](#lab-04-chunking-lab) | 4, 9 | ✅ |
+| 05 | [Bancos vetoriais (Chroma × pgvector × Qdrant)](#lab-05-bancos-vetoriais) | 5 | ✅ |
 | 06 | Recuperação avançada (híbrida, HyDE, rerank) | 6 | 🔜 |
 | 07 | Avaliação (RAGAS, LLM-as-judge) | 9 | 🔜 |
 | 08 | Chatbot RAG (LangGraph + API) | 7, 8 | 🔜 |
@@ -105,3 +105,119 @@ Repare que só o primeiro caso exige um modelo melhor. O segundo não se resolve
     4. Pergunte algo que **não** está no corpus (ex.: "qual a multa por excesso de velocidade?") e confira se o modelo admite que não encontrou.
     5. Remova a regra 2 do `SYSTEM_PROMPT` e repita a pergunta anterior. O que muda?
     6. Compare modelos no Ollama (`RAG_LLM_MODEL=gemma3:1b`, `gemma3:12b`, `qwen3:8b`...) na pergunta sobre registros de conexão. A partir de que tamanho o modelo passa a escolher o artigo certo?
+
+## Lab 03: O mesmo RAG com LangChain
+
+**Pasta:** `labs/03-rag-langchain/` · **Custo:** zero com Ollama · **Teoria:** módulos 1, 3 e 4
+
+O pipeline do lab 02 reescrito com as peças do LangChain, para você ver o que o framework faz por você (e o que esconde):
+
+| Lab 02 (na mão) | Lab 03 (LangChain) | Arquivo |
+|---|---|---|
+| `load_corpus` + `Document` próprio | loaders próprios que devolvem `langchain_core.documents.Document` (Markdown e PDF) | `loaders.py` |
+| chunker por parágrafos | `RecursiveCharacterTextSplitter` + metadados de artigo e página via `start_index` | `indexing.py` |
+| `SentenceTransformerEmbedder` | `HuggingFaceEmbeddings` com `encode_kwargs`/`query_encode_kwargs` (prefixos E5) | `indexing.py` |
+| `VectorIndex` (numpy) | `Chroma` persistido em disco, HNSW com cosseno | `indexing.py` |
+| `RAG.ask` | cadeia LCEL: `retriever → prompt → ChatOllama → StrOutputParser`, com `stream()` | `chain.py` |
+
+```bash
+uv run python datasets/scripts/download_corpus.py --pdf   # baixa também os PDFs oficiais
+cd labs/03-rag-langchain
+uv run rag03 index                                        # Markdown → Chroma
+uv run rag03 search "quanto tempo guardam os registros de conexão?"
+uv run rag03 ask "quais são os graus de sigilo e quanto tempo duram?" --stream
+uv run rag03 eval -v                                      # hit rate e MRR no golden set
+uv run rag03 compare-sources                              # Markdown × PDF cru × PDF limpo (~1,5 min)
+uv run --group dev pytest                                 # testes com modelo e retriever falsos
+```
+
+### Resultado medido: a fonte importa
+
+| Fonte | hit@1 | hit@5 | MRR@5 |
+|---|---|---|---|
+| Markdown limpo | 57,6% | 90,9% | 0,706 |
+| PDF cru (`pypdf`) | 36,4% | 90,9% | 0,585 |
+| PDF + limpeza de 15 linhas | 54,5% | 81,8% | 0,659 |
+
+A discussão está no [módulo 3](03-ingestao/index.md#38-experimento-a-mesma-lei-em-tres-formatos). Com o Markdown, os números ficam próximos aos do lab 02 (54,5% / 93,9% / 0,689): o framework não melhora a recuperação, ele **padroniza** as peças.
+
+!!! info "LCEL em uma frase"
+    `prompt | llm | parser` compõe "Runnables" como um pipe do shell (ou um `Stream` do Java). Toda Runnable ganha `invoke`, `batch`, `stream` e as versões `async` sem código extra. O `chain.py` tem a cadeia completa em 10 linhas.
+
+??? tip "Desafios"
+    1. Troque o `pypdf` pelo `pymupdf4llm` (`uv add pymupdf4llm`) e rode `compare-sources`. A saída em Markdown ajuda?
+    2. Troque o `Chroma` por `InMemoryVectorStore` (de `langchain_core.vectorstores`). O que muda no código? E nos resultados?
+    3. Adicione um filtro de metadados ao retriever (`search_kwargs={"filter": {"doc_id": "lai"}}`) e pergunte algo da LGPD.
+    4. Rode `ask` com `RAG_LLM_PROVIDER=anthropic` (se tiver créditos) e compare a resposta com a do `gemma3:4b`: só muda uma linha em `make_chat_model`.
+
+## Lab 04: Chunking lab
+
+**Pasta:** `labs/04-chunking-lab/` · **Custo:** zero, sem LLM · **Teoria:** módulo 4
+
+Sete estratégias de chunking, mesmo modelo de embedding, mesmo golden set:
+
+```bash
+cd labs/04-chunking-lab
+uv run python run.py                                   # todas (~2 min em CPU)
+uv run python run.py --only por-artigo,artigo+contexto # só algumas
+uv run --group dev pytest
+```
+
+| Arquivo | O que tem |
+|---|---|
+| `chunking_lab/strategies.py` | fixo, recursivo (LangChain), semântico, por artigo, artigo + cabeçalho de contexto, parent-child |
+| `run.py` | indexa com cada estratégia, mede hit@1/@5, MRR@5, tokens por chunk, **artigos por chunk**, tokens entregues ao LLM; gera a figura |
+
+Resultado medido e discussão: [módulo 4, seção 4.4](04-chunking/index.md#44-experimento-sete-estrategias-no-mesmo-golden-set). Em resumo: o cabeçalho de contexto sobe o hit@1 da divisão por artigo de 39% para 52%; o recursivo tem o melhor MRR, mas cobre 2 artigos por chunk, o que infla a métrica; o semântico foi o pior neste corpus.
+
+??? tip "Desafios"
+    1. **Contextual Retrieval com Ollama.** Escreva uma estratégia que, para cada chunk do `by_article`, pede ao `gemma3:4b` um contexto de 1 a 2 frases (prompt na seção 4.3 do módulo) e o prefixa ao chunk. Salve os contextos em cache (é lento em CPU). Ganha do cabeçalho determinístico?
+    2. **Conserte a métrica.** Faça uma versão do hit rate que só conta acerto se o chunk tiver no máximo 1 artigo além do esperado, ou que divida o acerto pelo número de artigos do chunk. A ordem das estratégias muda?
+    3. Varie o tamanho do recursivo (300, 600, 1200, 2000 caracteres) e faça o gráfico de MRR × tamanho.
+    4. Rode o semântico com percentis 70, 85 e 95. Existe um valor que o salva?
+
+## Lab 05: Bancos vetoriais
+
+**Pasta:** `labs/05-vector-dbs/` · **Custo:** zero · **Teoria:** módulo 5 · **Requer:** Docker para a parte 2
+
+**Parte 1: ANN medido** (sem Docker). FAISS com Flat, HNSW, IVF e IVF-PQ em 100 mil vetores sintéticos:
+
+```bash
+cd labs/05-vector-dbs
+uv run python ann_bench.py            # ~2 min
+uv run python ann_bench.py --n 20000  # versão rápida
+```
+
+**Parte 2: o mesmo corpus em três bancos.** Chroma (embutido), pgvector e Qdrant (containers):
+
+```bash
+docker compose up -d                  # Postgres 17 + pgvector 1.0, Qdrant 1.20 (~1 GB de imagens)
+uv run python compare_stores.py       # indexa, compara com a busca exata, filtros, pós-filtro
+uv run --group dev pytest             # os testes de banco são pulados se os containers não estiverem de pé
+docker compose down -v                # para e apaga os dados
+```
+
+Saída medida (resumida):
+
+```text
+2) Golden set (35 perguntas): concordância do top-5 com a busca exata e latência
+   numpy (exato)  concordância=100.0%   latência mediana=  0.02 ms
+   Chroma         concordância=100.0%   latência mediana=  1.59 ms
+   pgvector       concordância=100.0%   latência mediana=  0.63 ms
+   Qdrant         concordância=100.0%   latência mediana=  2.25 ms
+
+4) A armadilha do pós-filtro (pgvector)
+   ef_search=10, iterative_scan=off          → pediu 10, voltaram 0
+   ef_search=10, iterative_scan=strict_order → pediu 10, voltaram 10
+```
+
+Repare que com 152 vetores o numpy é o mais rápido: os bancos pagam rede, serialização e planejamento de consulta. Banco vetorial é para escala, persistência e filtros, não para velocidade em corpus pequeno.
+
+O Qdrant tem um painel web em `http://localhost:6333/dashboard` (na sandbox, publique a porta com `sbx port publish`).
+
+??? tip "Desafios"
+    1. No `ann_bench.py`, acrescente HNSW com `M=16` e `efConstruction` 40, 100 e 400. Quanto o `efConstruction` muda a curva?
+    2. Gere os dados com `latent_dim=200` (quase ruído) e rode de novo. O que acontece com o recall de todos os índices? Por quê?
+    3. No `psql` (`docker compose exec postgres psql -U rag`), rode `EXPLAIN ANALYZE` de uma busca com e sem o índice HNSW (`DROP INDEX`). Com 152 linhas, qual o planner escolhe?
+    4. Implemente um quarto adaptador, por exemplo LanceDB ou Elasticsearch, seguindo a interface `VectorStore` de `stores.py`.
+

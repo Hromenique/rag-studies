@@ -23,9 +23,9 @@ flowchart LR
 | 0 | [Fundamentos de LLM](00-fundamentos/index.md) | ✅ |
 | 1 | [Anatomia do RAG](01-anatomia-rag/index.md) | ✅ |
 | 2 | [Embeddings](02-embeddings/index.md) | ✅ |
-| 3 | Ingestão e parsing | 🔜 Fase 2 |
-| 4 | Chunking | 🔜 Fase 2 |
-| 5 | Bancos vetoriais | 🔜 Fase 2 |
+| 3 | [Ingestão e parsing](03-ingestao/index.md) | ✅ |
+| 4 | [Chunking](04-chunking/index.md) | ✅ |
+| 5 | [Bancos vetoriais](05-bancos-vetoriais/index.md) | ✅ |
 | 6 | Recuperação avançada | 🔜 Fase 3 |
 | 7 | Geração | 🔜 Fase 3 |
 | 8 | RAG conversacional | 🔜 Fase 3 |

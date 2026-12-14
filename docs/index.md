@@ -30,8 +30,8 @@ flowchart LR
 | 7 | [Geração](07-geracao/index.md) | ✅ |
 | 8 | [RAG conversacional](08-conversacional/index.md) | ✅ |
 | 9 | [Avaliação](09-avaliacao/index.md) | ✅ |
-| 10 | RAG agêntico | 🔜 Fase 4 |
-| 11 | Além do texto (GraphRAG, multimodal) | 🔜 Fase 4 |
+| 10 | [RAG agêntico](10-rag-agentico/index.md) | ✅ |
+| 11 | [Além do texto (GraphRAG, multimodal, Text-to-SQL)](11-alem-do-texto/index.md) | ✅ |
 | 12 | Produção | 🔜 Fase 5 |
 | 13 | Ecossistema JVM/JS | 🔜 Fase 5 |
 

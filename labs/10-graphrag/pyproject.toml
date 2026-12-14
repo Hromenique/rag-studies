@@ -1,0 +1,23 @@
+[project]
+name = "graph-rag-lab"
+version = "0.1.0"
+description = "Lab 10 — GraphRAG: grafo de remissões entre artigos, centralidade, recuperação expandida pelo grafo e extração de triplas com LLM"
+requires-python = ">=3.12"
+dependencies = [
+    "rag-do-zero",  # corpus, chunker e embedder do lab 02
+    "networkx>=3.4",
+    "numpy>=2.1",
+    "matplotlib>=3.10",
+    "ollama>=0.6",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[tool.uv.sources]
+rag-do-zero = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

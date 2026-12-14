@@ -1,0 +1,27 @@
+[project]
+name = "agentic-rag"
+version = "0.1.0"
+description = "Lab 09 — RAG agêntico: roteamento, avaliação dos trechos, busca na web (CRAG), checagem da resposta (Self-RAG), agente ReAct com tool calling e servidor MCP"
+requires-python = ">=3.12"
+dependencies = [
+    "rag-langchain",  # índice Chroma, prompt e modelo do lab 03
+    "langgraph>=1.0",
+    "langchain>=1.0",
+    "httpx>=0.28",
+    "mcp>=1.10",
+    "ollama>=0.6",
+    "torch>=2.6",  # versão CPU, ver [tool.uv.sources] no pyproject da raiz
+]
+
+[project.scripts]
+rag09 = "agentic_rag.cli:main"
+
+[tool.uv.sources]
+rag-langchain = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"

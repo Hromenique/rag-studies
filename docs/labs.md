@@ -15,8 +15,8 @@ Todos os labs ficam em `labs/` e compartilham:
 | 06 | [Recuperação avançada (híbrida, HyDE, rerank)](#lab-06-recuperacao-avancada) | 6 | ✅ |
 | 07 | [Avaliação (métricas, LLM-as-judge, portão de regressão)](#lab-07-avaliacao) | 9 | ✅ |
 | 08 | [Chatbot RAG (LangGraph + API)](#lab-08-chatbot-rag) | 7, 8 | ✅ |
-| 09 | RAG agêntico | 10 | 🔜 |
-| 10 | GraphRAG (opcional) | 11 | 🔜 |
+| 09 | [RAG agêntico (CRAG, Self-RAG, ReAct, MCP)](#lab-09-rag-agentico) | 10 | ✅ |
+| 10 | [GraphRAG e Text-to-SQL](#lab-10-graphrag) | 11 | ✅ |
 | 11 | RAG em Java (bônus) | 13 | 🔜 |
 | 99 | Capstone | todos | 🔜 |
 
@@ -310,4 +310,77 @@ A página mostra, para cada resposta, a **pergunta usada na busca** (depois da r
     3. Troque o `InMemorySaver` pelo checkpointer de SQLite (`langgraph-checkpoint-sqlite`) e reinicie o servidor no meio de uma conversa.
     4. Ponha o reranker do lab 06 entre `retrieve` e `generate` (busque 20, reordene, mande 4).
     5. Implemente o resumo móvel do histórico (módulo 8, seção 8.3) quando a conversa passar de 6 trocas.
+
+## Lab 09: RAG agêntico
+
+**Pasta:** `labs/09-rag-agentico/` · **Custo:** zero (Ollama + Wikipédia) · **Teoria:** módulo 10
+
+Três formas de dar autonomia ao RAG, sobre o índice Chroma do lab 03:
+
+- um **grafo LangGraph** com roteamento (Adaptive RAG), avaliação dos trechos com busca na web como plano B (CRAG) e checagem da resposta (Self-RAG), com decisões por saída estruturada no `gemma3:4b`;
+- um **agente ReAct** com tool calling (`create_agent`), que escolhe entre buscar nas leis e na Wikipédia, com o `qwen3:4b-instruct`;
+- um **servidor MCP** que expõe a busca nas leis a qualquer cliente (Claude Code, IDEs, outros agentes).
+
+```bash
+cd labs/09-rag-agentico
+ollama pull qwen3:4b-instruct                      # só para o agente ReAct (tool calling)
+uv run rag09 ask "Qual é a pena para quem invade o computador de outra pessoa?"
+uv run rag09 ask "..." --no-route --no-grade --no-check   # o mesmo grafo com as decisões desligadas
+uv run rag09 agent "Qual prazo é maior: o da LAI ou o da LGPD para a cópia dos dados?"
+uv run python -m agentic_rag.mcp_server            # servidor MCP (stdio)
+uv run --group dev pytest                          # grafo e MCP com modelo, busca e decisões falsos
+```
+
+A medição completa (`run.py route | grade | answer | judge | report | react`) leva algumas horas em CPU; tudo fica em cache e as respostas são gravadas uma a uma, então dá para interromper e continuar.
+
+| Arquivo | O que tem |
+|---|---|
+| `src/agentic_rag/graph.py` | o grafo, com cada decisão ligável e desligável (`Config`) |
+| `src/agentic_rag/decisions.py` | prompts e schemas das decisões; cliente Ollama com `format=` e cache |
+| `src/agentic_rag/sources.py` | busca nas leis e na Wikipédia (com refinamento dos parágrafos) |
+| `src/agentic_rag/react.py` | ferramentas e agente ReAct |
+| `src/agentic_rag/mcp_server.py` | servidor MCP (SDK Python 2.x) |
+| `run.py` | medição de cada decisão no golden set |
+
+**Resultados** (`gemma3:4b`, 37 perguntas; detalhes no [módulo 10](10-rag-agentico/index.md#105-o-experimento-do-lab-09)):
+
+| | Ingênuo | Agêntico |
+|---|---|---|
+| Correção média (0–2) | 1,33 | 1,24 |
+| Recusa indevida | 12% | 6% |
+| Fora do corpus respondidas | 0 de 4 | 4 de 4 (nenhuma confiável) |
+| Chamadas de LLM por pergunta | 1 | 4,6 |
+
+O roteador passou de 73% para 95% de acerto ao trocar "leis ou web?" por "qual lei?". O avaliador de trechos aprovou 86% dos trechos relevantes, mas com precisão de 31%, e nunca reprovou todos os trechos de uma pergunta fora do corpus. O agente ReAct com modelo de 4B deixou de chamar as ferramentas em 2 das 3 perguntas.
+
+??? tip "Desafios"
+    1. Registre o servidor MCP no Claude Code (`claude mcp add`, ver módulo 10) e faça perguntas sobre a LGPD.
+    2. Troque o avaliador de trechos por um **reranker** (lab 06) com limiar de score: é mais barato e mais estável?
+    3. Implemente o caso **ambíguo** do CRAG: se só 1 de 4 trechos for relevante, junte esse trecho com o resultado da web.
+    4. Escreva um prompt v3 para o roteador e meça em perguntas **novas** (não use as do golden set para escrevê-lo).
+    5. Dê ao agente ReAct uma terceira ferramenta, o Text-to-SQL do lab 10, e pergunte "quantos artigos da LAI foram vetados?".
+
+## Lab 10: GraphRAG
+
+**Pasta:** `labs/10-graphrag/` · **Custo:** zero · **Teoria:** módulo 11
+
+O grafo de remissões entre artigos ("nos termos do art. 7º desta Lei"), extraído por regex, com a hierarquia lei › capítulo › seção. Mede a expansão da busca pelo grafo, extrai triplas com LLM e faz Text-to-SQL sobre os metadados dos artigos.
+
+```bash
+cd labs/10-graphrag
+uv run python run.py stats      # tamanho do grafo, artigos mais citados, figura (segundos)
+uv run python run.py retrieval  # denso × denso + grafo, golden set e perguntas multi-hop (~1 min)
+uv run python run.py triples    # triplas com LLM em 4 artigos (Ollama)
+uv run python run.py sql        # Text-to-SQL em 4 perguntas (Ollama; banco somente leitura)
+uv run --group dev pytest
+```
+
+Resultados e discussão: [módulo 11, seção 11.4](11-alem-do-texto/index.md#114-o-experimento-do-lab-10-o-grafo-que-as-leis-ja-tem). Em resumo: 58% dos artigos não têm remissão nenhuma. Com o mesmo número de trechos, a expansão pelo grafo leva o "contexto completo" das perguntas multi-hop de 44% para 67% (5 trechos) e de 67% para 89% (8 trechos), e custa 3 pontos no golden set.
+
+??? tip "Desafios"
+    1. Implemente o **roteamento**: expanda pelo grafo só quando um classificador (LLM ou regra) disser que a pergunta tem várias partes. Meça nos dois conjuntos.
+    2. Exporte o grafo para o Neo4j (`docker run neo4j`) e escreva em Cypher a consulta "artigos a até 2 remissões do art. 18".
+    3. Calcule o *Personalized PageRank* (`nx.pagerank(g, personalization=...)`) a partir dos artigos da busca densa, como no HippoRAG, e use-o para ordenar a expansão.
+    4. Rode `triples` em todos os artigos da LGPD e compare o grafo do LLM com o do regex: quantas arestas em comum?
+    5. Acrescente ao Text-to-SQL uma pergunta que exija `JOIN` (crie uma tabela de remissões) e veja se o modelo acerta.
 

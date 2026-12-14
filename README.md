@@ -34,6 +34,8 @@ labs/
   06-retrieval-avancado/      BM25, híbrido (RRF), rerank, multi-query, HyDE
   07-avaliacao/               métricas, LLM-as-judge, meta-avaliação, portão de regressão
   08-chatbot-rag/             chatbot com memória: LangGraph + FastAPI (SSE) + página web
+  09-rag-agentico/            roteamento, CRAG, Self-RAG, agente ReAct (tool calling), servidor MCP
+  10-graphrag/                grafo de remissões, expansão pelo grafo, triplas por LLM, Text-to-SQL
 datasets/
   scripts/            download e limpeza do corpus
   corpus/             leis em Markdown (domínio público)

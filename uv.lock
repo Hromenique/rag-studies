@@ -18,6 +18,7 @@ resolution-markers = [
 members = [
     "advanced-retrieval",
     "agentic-rag",
+    "capstone",
     "chatbot",
     "chunking-lab",
     "embeddings-playground",
@@ -434,6 +435,48 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/bd/67/4898a44ea4f3f8e213b0954ec0aa0a16971d62a6212d6ea3931e97115b99/build-1.6.1.tar.gz", hash = "sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53", size = 113427, upload-time = "2026-09-10T07:56:00.417Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ad/9b/9fb3585dabcd73a1b2a6267f63f62649347c9e6d072c9fde365b105abb2c/build-1.6.1-py3-none-any.whl", hash = "sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7", size = 31179, upload-time = "2026-09-10T07:55:59.148Z" },
+]
+
+[[package]]
+name = "capstone"
+version = "0.1.0"
+source = { editable = "labs/99-capstone" }
+dependencies = [
+    { name = "chromadb" },
+    { name = "fastapi" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "ollama" },
+    { name = "rag-do-zero" },
+    { name = "sentence-transformers" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(python_full_version < '3.15' or platform_python_implementation != 'PyPy') and sys_platform == 'darwin'" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(python_full_version >= '3.15' and platform_python_implementation == 'PyPy') or sys_platform != 'darwin'" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "chromadb", specifier = ">=1.3" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "matplotlib", specifier = ">=3.10" },
+    { name = "numpy", specifier = ">=2.1" },
+    { name = "ollama", specifier = ">=0.6" },
+    { name = "rag-do-zero", editable = "labs/02-rag-do-zero" },
+    { name = "sentence-transformers", specifier = ">=5.0" },
+    { name = "torch", specifier = ">=2.6", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "uvicorn", specifier = ">=0.32" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "pytest", specifier = ">=8.3" },
 ]
 
 [[package]]

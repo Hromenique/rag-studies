@@ -3,7 +3,8 @@
 Material de estudo sobre **Retrieval-Augmented Generation**, da teoria à produção:
 
 - **Teoria** em `docs/`: site MkDocs com diagramas, gráficos gerados por código, autoavaliação e referências.
-- **Prática** em `labs/`: subprojetos Python executáveis, todos sobre o mesmo corpus (legislação brasileira de dados e internet) e o mesmo golden set.
+- **Prática** em `labs/`: subprojetos executáveis (Python, mais um bônus em Java), todos sobre o mesmo corpus (legislação brasileira de dados e internet) e o mesmo golden set.
+- **Projeto final** em `labs/99-capstone/`: um RAG com as práticas de produção, cada uma medida.
 - **Plano** completo em [`PLANO.md`](PLANO.md).
 
 ## Começo rápido
@@ -36,6 +37,8 @@ labs/
   08-chatbot-rag/             chatbot com memória: LangGraph + FastAPI (SSE) + página web
   09-rag-agentico/            roteamento, CRAG, Self-RAG, agente ReAct (tool calling), servidor MCP
   10-graphrag/                grafo de remissões, expansão pelo grafo, triplas por LLM, Text-to-SQL
+  11-rag-java/                bônus: o RAG do lab 02 em Java 21 + LangChain4j (ONNX, pgvector), via Maven
+  99-capstone/                projeto final: ingestão incremental, ACL, defesas contra injeção, cache, traces, portão no CI
 datasets/
   scripts/            download e limpeza do corpus
   corpus/             leis em Markdown (domínio público)

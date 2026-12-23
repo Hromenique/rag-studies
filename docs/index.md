@@ -14,7 +14,8 @@ flowchart LR
 
 - **Módulos (teoria)**: cada um traz objetivos, conceitos com diagramas, trade-offs de engenharia, armadilhas comuns, autoavaliação e referências selecionadas.
 - **[Laboratórios](labs.md) (prática)**: subprojetos executáveis em `labs/`. Todos usam o **mesmo corpus**, a legislação brasileira de dados e internet (LGPD, Marco Civil, LAI), e o **mesmo conjunto de perguntas de referência**, para que cada técnica nova apareça como ganho **medido**.
-- **Apêndices**: Python para quem vem de Java/JS, glossário e a cobertura dos cursos da Alura.
+- **[Projeto final](projeto-final.md)**: um RAG com as práticas de produção (ingestão incremental, controle de acesso, defesas contra prompt injection, cache, traces, portão no CI), com cada prática medida.
+- **Apêndices**: Python para quem vem de Java/JS, glossário, consulta rápida, trilha de leitura e a cobertura dos cursos da Alura.
 
 ## Status
 
@@ -32,8 +33,9 @@ flowchart LR
 | 9 | [Avaliação](09-avaliacao/index.md) | ✅ |
 | 10 | [RAG agêntico](10-rag-agentico/index.md) | ✅ |
 | 11 | [Além do texto (GraphRAG, multimodal, Text-to-SQL)](11-alem-do-texto/index.md) | ✅ |
-| 12 | Produção | 🔜 Fase 5 |
-| 13 | Ecossistema JVM/JS | 🔜 Fase 5 |
+| 12 | [Produção](12-producao/index.md) | ✅ |
+| 13 | [Ecossistema JVM e JS](13-ecossistema/index.md) | ✅ |
+| — | [Projeto final](projeto-final.md) | ✅ |
 
 ## Stack
 
@@ -44,4 +46,4 @@ flowchart LR
 | Embeddings | open-source locais via `sentence-transformers` (padrão `intfloat/multilingual-e5-small`) | sem custo por chamada, multilíngue, roda em CPU |
 | Frameworks | LangChain / LangGraph (a partir do lab 03) | os mais usados no mercado e nos cursos |
 | Bancos vetoriais | numpy → Chroma, pgvector, Qdrant | do mais simples ao de produção |
-| Trilha Java (bônus) | Spring AI ou LangChain4j + pgvector | ponte para o seu ecossistema |
+| Trilha Java (bônus) | LangChain4j + ONNX + pgvector (lab 11); Spring AI no módulo 13 | ponte para o seu ecossistema |

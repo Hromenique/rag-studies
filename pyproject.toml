@@ -23,6 +23,7 @@ dev = [
 
 [tool.uv.workspace]
 members = ["labs/*"]
+exclude = ["labs/11-rag-java"]  # lab Java (Maven), fora do workspace Python
 
 [tool.pytest.ini_options]
 testpaths = ["labs"]

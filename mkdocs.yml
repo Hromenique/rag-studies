@@ -92,10 +92,15 @@ nav:
       - 9. Avaliação: 09-avaliacao/index.md
       - 10. RAG agêntico: 10-rag-agentico/index.md
       - 11. Além do texto: 11-alem-do-texto/index.md
+      - 12. Produção: 12-producao/index.md
+      - 13. Ecossistema JVM e JS: 13-ecossistema/index.md
   - Laboratórios: labs.md
+  - Projeto final: projeto-final.md
   - Apêndices:
       - Python para devs Java/JS: apendices/python-para-devs-java.md
       - Glossário: apendices/glossario.md
+      - Consulta rápida: apendices/cheatsheet.md
+      - Trilha de leitura: apendices/leituras.md
       - Cobertura dos cursos Alura: apendices/cobertura-alura.md
 
 validation:

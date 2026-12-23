@@ -29,6 +29,8 @@ uv run python datasets/scripts/download_corpus.py --pdf
 
 O lab 05 usa **Docker** (com Docker Compose) para subir PostgreSQL + pgvector e Qdrant. Os outros labs não precisam dele.
 
+O lab 11 (bônus, em Java) precisa de **JDK 21+** e **Maven 3.9+** (`sdk install java` e `sdk install maven` com o [SDKMAN!](https://sdkman.io/), ou o gerenciador de pacotes do seu sistema). Ele fica fora do workspace do `uv` e é rodado com `mvn` de dentro da pasta do lab.
+
 No macOS e no Windows, o Ollama fica rodando como serviço em `http://localhost:11434`. No Linux, rode `ollama serve` se o instalador não tiver criado o serviço. Se o servidor estiver em outra máquina ou porta, use `export OLLAMA_HOST=http://host:porta`.
 
 !!! tip "GPU"

@@ -15,6 +15,7 @@ __pycache__/
 site/
 labs/**/.cache/
 labs/**/index/
+labs/**/.chroma/
 datasets/raw/
 
 # Modelos baixados localmente

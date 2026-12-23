@@ -17,8 +17,8 @@ Todos os labs ficam em `labs/` e compartilham:
 | 08 | [Chatbot RAG (LangGraph + API)](#lab-08-chatbot-rag) | 7, 8 | ✅ |
 | 09 | [RAG agêntico (CRAG, Self-RAG, ReAct, MCP)](#lab-09-rag-agentico) | 10 | ✅ |
 | 10 | [GraphRAG e Text-to-SQL](#lab-10-graphrag) | 11 | ✅ |
-| 11 | RAG em Java (bônus) | 13 | 🔜 |
-| 99 | Capstone | todos | 🔜 |
+| 11 | [RAG em Java com LangChain4j (bônus)](#lab-11-rag-em-java-bonus) | 13 | ✅ |
+| 99 | [Projeto final: RAG de produção](#lab-99-projeto-final) | 12 e todos | ✅ |
 
 ---
 
@@ -384,3 +384,51 @@ Resultados e discussão: [módulo 11, seção 11.4](11-alem-do-texto/index.md#11
     4. Rode `triples` em todos os artigos da LGPD e compare o grafo do LLM com o do regex: quantas arestas em comum?
     5. Acrescente ao Text-to-SQL uma pergunta que exija `JOIN` (crie uma tabela de remissões) e veja se o modelo acerta.
 
+
+## Lab 11: RAG em Java (bônus)
+
+**Pasta:** `labs/11-rag-java/` · **Custo:** zero · **Teoria:** módulo 13 · **Pré-requisitos:** JDK 21+ e Maven
+
+O RAG do lab 02 em Java 21 com LangChain4j 1.25: o mesmo chunking (traduzido linha a linha), o mesmo `multilingual-e5-small` rodando em processo via ONNX Runtime, o mesmo prompt e o mesmo golden set. Inclui o `PgVectorEmbeddingStore` nos modos vetorial e híbrido.
+
+```bash
+cd labs/11-rag-java
+mvn -q exec:java -Dexec.args="eval"            # 1ª vez baixa o modelo ONNX (~470 MB)
+mvn -q exec:java -Dexec.args="ask 'Em quanto tempo a empresa precisa me entregar a cópia completa dos meus dados?'"
+mvn -q test                                    # JUnit, sem rede
+(cd ../05-vector-dbs && docker compose up -d postgres)
+mvn -q exec:java -Dexec.args="eval --store pgvector --hybrid --golden qa_lexical"
+```
+
+| Arquivo | O que tem |
+|---|---|
+| `Corpus.java` | carga do corpus e chunking, iguais aos do lab 02 |
+| `E5Embeddings.java` | `OnnxEmbeddingModel` + *decorator* com os prefixos `query:`/`passage:` |
+| `Stores.java` | store em memória (salvo em JSON) ou pgvector (vetorial ou híbrido) |
+| `Assistente.java` | o AI Service: uma interface com `@SystemMessage` |
+| `Main.java` | CLI (`index`, `search`, `ask`, `eval`, `embed`) e o injetor de contexto em XML |
+
+Resultados: [módulo 13, seção 13.3](13-ecossistema/index.md#133-langchain4j-pelo-lab-11). Em resumo: a mesma tabela do lab 02, até a terceira casa decimal (hit@5 93,9%, MRR@5 0,689), com vetores que coincidem até 10⁻⁷. A busca híbrida do pgvector exige todas as palavras da consulta, então nunca dispara nas perguntas do golden set; nas consultas lexicais, sobe o MRR@5 de 0,833 para 0,875.
+
+??? tip "Desafios"
+    1. Troque o chunking próprio por `DocumentSplitters.recursive(1200, 150)` do LangChain4j e meça no golden set.
+    2. Acrescente o reranking: implemente um `ContentAggregator` que chama o cross-encoder em ONNX (exporte o modelo do lab 06 com `optimum`).
+    3. Dê ao `Assistente` uma ferramenta com `@Tool` que conta artigos por lei (como o Text-to-SQL do lab 10).
+    4. Reescreva o serviço com Spring AI (`ChatClient` + `QuestionAnswerAdvisor`), seguindo o módulo 13, e compare a quantidade de código.
+
+## Lab 99: Projeto final
+
+**Pasta:** `labs/99-capstone/` · **Custo:** zero · **Teoria:** módulo 12 · **Página:** [Projeto final](projeto-final.md)
+
+Um RAG com as práticas de produção do módulo 12: ingestão incremental por hash de conteúdo, controle de acesso por pré-filtro, quarentena de documentos suspeitos, filtro de saída, cache semântico com escopo, traces sem PII, API HTTP e portão de regressão para CI.
+
+```bash
+cd labs/99-capstone
+uv run rag99 ingest                                   # sincroniza o índice (incremental)
+uv run rag99 ask "Por quanto tempo a empresa guarda currículos?" --grupos publico,interno
+uv run rag99 serve                                    # API em http://localhost:8099 (POST /perguntar)
+uv run python run.py eval                             # recuperação + portão (sai com 1 se regredir)
+uv run --group dev pytest                             # 12 testes, sem modelos
+```
+
+Os experimentos (`run.py ingest | cache | acl | eval | injection | latency`) e seus resultados estão na [página do projeto](projeto-final.md) e no [módulo 12](12-producao/index.md).
